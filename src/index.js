@@ -33,6 +33,12 @@ async function account(request,env,path){
  }
  if(path==='/api/auth/me'){const u=await session(request,db);return send({user:u||null})}
  if(path==='/api/auth/logout'){const token=cookie(request);if(token)await db.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await digest(token)).run();return new Response(JSON.stringify({ok:true}),{headers:{...headers,'set-cookie':clearCookie}})}
+   if(path==='/api/profile'){
+    const u=await session(request,db);if(!u)return fail('Sign in required',401);
+    if(request.method==='GET') {const p=await db.prepare('SELECT display_name,goal,experience,days_per_week,split,preferences_json FROM user_profiles WHERE user_id=?').bind(u.id).first();return send({profile:p?{displayName:p.display_name,goal:p.goal,experience:p.experience,daysPerWeek:p.days_per_week,split:p.split,preferences:JSON.parse(p.preferences_json||'{}')}:null});}
+    if(request.method==='PUT') {const raw=await request.text();if(raw.length>12000)return fail('Profile too large',413);let p;try{p=JSON.parse(raw)}catch{return fail('Invalid JSON')};const displayName=String(p.displayName||'').trim().slice(0,40),goal=String(p.goal||'general'),experience=String(p.experience||'beginner'),split=String(p.split||'pplul'),daysPerWeek=Number(p.daysPerWeek)||3;if(!displayName||!['muscle','strength','general','fitness'].includes(goal)||!['beginner','intermediate','advanced'].includes(experience)||!['pplul','fullbody','upperlower'].includes(split)||daysPerWeek<1||daysPerWeek>7)return fail('Invalid profile');const prefs=p.preferences&&typeof p.preferences==='object'&&!Array.isArray(p.preferences)?JSON.stringify(p.preferences):'{}';if(prefs.length>5000)return fail('Preferences too large');await db.prepare('INSERT INTO user_profiles(user_id,display_name,goal,experience,days_per_week,split,preferences_json,updated_at) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET display_name=excluded.display_name,goal=excluded.goal,experience=excluded.experience,days_per_week=excluded.days_per_week,split=excluded.split,preferences_json=excluded.preferences_json,updated_at=excluded.updated_at').bind(u.id,displayName,goal,experience,daysPerWeek,split,prefs,Date.now()).run();return send({ok:true});}
+    return fail('Method not allowed',405);
+   }
  if(path==='/api/data'){
   const u=await session(request,db);if(!u)return fail('Sign in required',401);
   if(request.method==='GET'){const r=await db.prepare('SELECT json FROM user_data WHERE user_id=?').bind(u.id).first();return send({data:r?JSON.parse(r.json):null})}
@@ -61,8 +67,8 @@ async function account(request,env,path){
 export default {
  async fetch(request,env) {
   const path = new URL(request.url).pathname;
-  if(path.startsWith('/api/auth/')||path==='/api/data')return account(request,env,path);
-    if(path==='/api/health') return send({ok:true,service:'purrformance-ai',version:'7.1',databaseConfigured:!!env.DB,aiConfigured:!!env.AI});
+  if(path.startsWith('/api/auth/')||path==='/api/data'||path==='/api/profile')return account(request,env,path);
+    if(path==='/api/health') return send({ok:true,service:'purrformance-ai',version:'7.2',databaseConfigured:!!env.DB,aiConfigured:!!env.AI});
   if(path==='/api/coach') {
    if(request.method!=='POST') return send({error:'POST required'},405);
    if(!env.AI) return send({error:'AI binding missing'},503);
