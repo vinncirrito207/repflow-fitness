@@ -14,7 +14,7 @@ function textFrom(result) {
 const enc = new TextEncoder();
 const hex = a => [...new Uint8Array(a)].map(x=>x.toString(16).padStart(2,'0')).join('');
 async function digest(v){return hex(await crypto.subtle.digest('SHA-256',enc.encode(v)))}
-async function passwordHash(password,salt){const k=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(salt),iterations:210000},k,256))}
+async function passwordHash(password,salt){const k=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(salt),iterations:100000},k,256))}
 function cookie(request){return (request.headers.get('cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('rf_session='))?.slice(11)||''}
 const clearCookie='rf_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0';
 const sessionCookie=token=>'rf_session='+token+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000';
