@@ -1,1 +1,23 @@
-{"name": "REP FLOW Focus Workout Tracker", "short_name": "REP FLOW", "start_url": "./", "display": "standalone", "theme_color": "#101715", "background_color": "#101715"}
+{
+  "name": "Purrformance - Cat-Powered Fitness",
+  "short_name": "Purrformance",
+  "description": "Get swole. Knock things off shelves.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#11101a",
+  "theme_color": "#b7a0ff",
+  "icons": [
+    {
+      "src": "purrformance-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "purrformance-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
