@@ -11,5 +11,12 @@
   },
   "ai": {
     "binding": "AI"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "repflow-users",
+      "database_id": "322402d2-b287-4217-98fa-23f9503a6155"
+    }
+  ]
 }
